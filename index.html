@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15233b">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Kotikeskus</title>
+<style>
+@font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/schibsted-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/schibsted-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/schibsted-grotesk-latin-700-normal.woff2) format("woff2")}
+:root{
+  --bg:#f7f8f9; --paper:#ffffff; --ink:#15233b; --muted:#5f6b7a; --faint:#98a1ad;
+  --rule:#d9dde3; --rule-strong:#15233b; --hover:#eef1f5;
+  --red:#b0302a; --red-soft:#f6e4e2; --amber:#94620a; --amber-soft:#f8eed9; --pine:#2e6b4a;
+  --accent:#15233b; --accent-soft:#e7ebf2;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font:17px/1.45 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{display:block}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* runko & navigaatio */
+#app{display:grid;grid-template-columns:96px 1fr;height:100%}
+#nav{background:var(--ink);display:flex;flex-direction:column;padding:12px 0;gap:0;overflow-y:auto}
+.brand{display:none}
+.nav-btn{border:0;background:none;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;
+  font-size:12.5px;color:#a9b3c3;position:relative;border-left:3px solid transparent}
+.nav-btn svg{width:24px;height:24px}
+.nav-btn.active{color:#fff;border-left-color:#fff;background:rgba(255,255,255,.06)}
+.badge{position:absolute;top:6px;left:56px;min-width:19px;height:19px;border-radius:2px;background:var(--red);color:#fff;
+  font-size:11.5px;display:grid;place-items:center;padding:0 5px;font-weight:700}
+#main{overflow-y:auto;padding:26px 36px 56px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.top h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em}
+.sub{display:none}
+.clock{font-size:28px;font-weight:400;color:var(--muted);line-height:1}
+
+/* asettelu */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:28px 40px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g-menu{grid-template-columns:1fr}
+.g-cal{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}
+.stack{display:flex;flex-direction:column;gap:30px}
+.card{background:none;border:0;border-top:2px solid var(--ink);padding:12px 0 0}
+.card h2{margin:0 0 6px;font-size:18px;font-weight:700;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.muted{color:var(--muted)}.small{font-size:14.5px}
+.empty{color:var(--muted);padding:14px 0}
+
+/* painikkeet */
+.btn{border:1px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:3px;padding:8px 16px;min-height:44px;
+  font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn svg{width:18px;height:18px}
+.btn:active{background:var(--hover)}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:active{background:#24375a}
+.btn.ghost{border-color:transparent;background:none;padding:8px 4px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.btn.ghost svg{display:none}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn.sm{min-height:38px;padding:4px 12px;font-size:15px}
+.btn:disabled{opacity:.4;cursor:default}
+.icon-btn{width:44px;height:44px;border-radius:3px;border:1px solid var(--rule);background:var(--paper);display:grid;place-items:center;flex:none;color:var(--muted)}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.icon-btn.plain{border-color:transparent;background:none}
+.icon-btn:disabled{opacity:.25}
+
+/* rivit */
+.row{display:flex;align-items:center;gap:14px;padding:9px 0;border-top:1px solid var(--rule)}
+.card h2 + .row,.row:first-child{border-top:0}
+.grow{flex:1;min-width:0}
+.title{font-weight:500;overflow-wrap:break-word}
+button.title{background:none;border:0;padding:0;text-align:left;max-width:100%}
+.check{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;flex:none;padding:0;position:relative}
+.check::before{content:"";position:absolute;width:26px;height:26px;border:2px solid var(--ink);border-radius:2px;background:var(--paper)}
+.check svg{width:18px;height:18px;opacity:0;position:relative;color:#fff}
+.check.on::before{background:var(--ink)}
+.check.on svg{opacity:1}
+.check:active::before{background:var(--hover)}
+.pill{font-size:14px;color:var(--muted);white-space:nowrap;font-weight:500}
+.pill.late,.pill.out{color:var(--red);font-weight:700}
+.pill.today,.pill.low{color:var(--amber);font-weight:700}
+.pill.new{color:var(--faint)}
+.tag{font-size:13px;color:var(--faint);margin-left:6px}
+.stepper{display:flex;align-items:center;flex:none;border:1px solid var(--rule);border-radius:3px}
+.stepper button{width:40px;height:40px;border:0;background:none;font-size:20px;line-height:1;color:var(--ink)}
+.stepper button:active{background:var(--hover)}
+.stepper .val{min-width:56px;text-align:center;font-weight:500;font-size:15px;border-left:1px solid var(--rule);border-right:1px solid var(--rule);line-height:40px}
+.done .title,.out .title{color:var(--faint)}
+.done .title{text-decoration:line-through}
+
+/* lomakkeet */
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{border:1px solid #b9c0ca;border-radius:3px;padding:8px 11px;min-height:44px;background:var(--paper);width:100%}
+textarea{min-height:150px;line-height:1.5;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:-1px;border-color:var(--ink)}
+label.f{display:block;font-size:14.5px;font-weight:500;color:var(--muted);margin:14px 0 4px}
+.add-row{display:flex;gap:8px}
+.section-title{font-size:15px;color:var(--ink);font-weight:700;margin:18px 0 2px}
+.section-title:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule);background:var(--paper);border-radius:3px;padding:8px 14px;font-weight:500}
+.chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* koti: tämän päivän ruoka */
+.hero{display:flex;flex-direction:column;gap:4px}
+.hero-label{font-size:15px;color:var(--muted)}
+.hero-meal{font-size:46px;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin-top:2px}
+.next-days{display:flex;flex-direction:column;margin-top:14px;border-top:1px solid var(--rule)}
+.next-days .nd{display:flex;gap:14px;padding:8px 0;border-bottom:1px solid var(--rule);font-weight:500}
+.nd::before{content:"";width:4px;border-radius:1px;background:var(--c,transparent);flex:none}
+.nd .d{width:96px;color:var(--muted);font-weight:400;flex:none}
+
+/* ruokalistan kalenteri */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--rule);border-top:1px solid var(--rule)}
+.cal .wd{font-size:14px;font-weight:700;color:var(--ink);padding:6px 8px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--paper)}
+.day{padding:6px 8px;min-height:84px;background:var(--paper);border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:4px}
+.day.past{background:var(--bg);color:var(--faint)}
+.day.past .dn{color:var(--faint)}
+.day.is-today{box-shadow:inset 0 0 0 2px var(--ink)}
+.day .dn{font-size:13.5px;color:var(--muted)}
+.day.is-today .dn{color:var(--ink);font-weight:700}
+.meal{border-left:4px solid var(--c);padding:1px 0 1px 7px;font-size:14px;font-weight:500;line-height:1.25;overflow-wrap:break-word;hyphens:auto}
+.no-meal{color:var(--faint);font-size:13.5px}
+.swatch{width:4px;height:40px;border-radius:1px;flex:none}
+.q-actions{display:flex;gap:0;flex:none}
+
+/* reseptit */
+.rcard{display:flex;flex-direction:column;gap:8px;padding-bottom:16px}
+.rcard .title{font-size:19px;font-weight:700}
+.rcard .ings{font-size:14.5px;color:var(--muted);flex:1}
+.rcard .acts{display:flex;gap:8px;align-items:center}
+
+/* ostoslista */
+.cols{columns:2;column-gap:40px}
+.cols .card{break-inside:avoid;margin-bottom:28px;display:inline-block;width:100%}
+
+/* kytkin */
+.switch{position:relative;width:52px;height:30px;flex:none;border:2px solid var(--ink);border-radius:15px;background:var(--paper);padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:left .15s}
+.switch.on{background:var(--ink)}
+.switch.on::after{left:25px;background:#fff}
+
+/* modaali & ilmoitus */
+.modal{position:fixed;inset:0;background:rgba(21,35,59,.5);display:grid;place-items:center;padding:20px;z-index:50}
+.hidden{display:none!important}
+.sheet{background:var(--paper);border-radius:4px;border-top:4px solid var(--ink);padding:22px 26px 24px;width:min(640px,100%);max-height:92vh;overflow:auto;box-shadow:0 18px 50px rgba(21,35,59,.25)}
+.sheet.wide{width:min(820px,100%)}
+.sheet.xwide{width:min(1040px,100%)}
+.sheet h2{margin:0 0 4px;font-size:24px;font-weight:700}
+.sheet .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--rule)}
+.sheet .foot .left{margin-right:auto}
+.ing-row{display:grid;grid-template-columns:2fr 80px 80px 170px 44px;gap:6px;margin-bottom:6px}
+.ing-head{font-size:13.5px;color:var(--muted)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:3px;padding:8px 10px 8px 18px;display:flex;gap:16px;align-items:center;z-index:60;max-width:90vw}
+.toast button{background:none;border:0;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px;font-size:16px;min-height:40px;padding:0 8px}
+.ingcheck{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--rule)}
+.ingcheck input{width:24px;height:24px;accent-color:var(--ink);flex:none}
+
+/* mitä voin tehdä */
+.mk{padding:14px 0;border-top:1px solid var(--rule)}
+.mk-head{display:flex;align-items:center;gap:14px}
+.mk-bar{width:90px;height:6px;background:var(--rule);overflow:hidden;flex:none}
+.mk-bar span{display:block;height:100%;background:var(--ink)}
+.mk-line{margin-top:6px;font-size:15px}
+
+/* kokkausnäkymä */
+.steps{list-style:none;padding:0;margin:0}
+.steps li{display:flex;gap:16px;padding:12px 4px;font-size:19px;line-height:1.5;cursor:pointer}
+.steps li+li{border-top:1px solid var(--rule)}
+.steps .num{width:28px;font-weight:700;color:var(--ink);flex:none;text-align:right}
+.steps li.done{color:var(--faint)}.steps li.done span:last-child{text-decoration:line-through}
+.cook{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:32px;margin-top:10px}
+
+/* kalenteri */
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--rule);border-top:1px solid var(--rule)}
+.mcal .wd{font-size:14px;font-weight:700;padding:6px 8px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--paper)}
+.mday{padding:6px;min-height:84px;background:var(--paper);border:0;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:3px;text-align:left;cursor:pointer;overflow:hidden}
+.mday:active{background:var(--hover)}
+.mday.other{background:var(--bg)}.mday.other .dn{color:var(--faint)}
+.mday.is-today{box-shadow:inset 0 0 0 2px var(--ink)}
+.mday .dn{font-size:13.5px;color:var(--muted)}.mday.is-today .dn{color:var(--ink);font-weight:700}
+.ev{border:0;border-left:3px solid var(--ink);background:var(--accent-soft);padding:3px 5px;font-size:13px;font-weight:500;line-height:1.2;color:var(--ink);text-align:left;width:100%;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
+.ev small{color:var(--muted);font-weight:400}
+.ev.soon{border-left-color:var(--amber);background:var(--amber-soft)}
+.more{font-size:12.5px;color:var(--muted)}
+.evrow .when{width:62px;flex:none}
+.evrow .when .d1{font-size:20px;font-weight:700;line-height:1.1}.evrow .when .d2{font-size:13px;color:var(--muted)}
+
+@media (max-width:1000px){.g3{grid-template-columns:1fr 1fr}.g-cal{grid-template-columns:1fr}.cook{grid-template-columns:1fr}}
+@media (max-width:900px){
+  #app{grid-template-columns:1fr;grid-template-rows:1fr auto}
+  #nav{order:2;flex-direction:row;justify-content:space-around;padding:0;overflow:visible}
+  .nav-btn{flex:1;font-size:11px;padding:9px 2px 8px;border-left:0;border-top:3px solid transparent}
+  .nav-btn.active{border-top-color:#fff}
+  .badge{left:auto;right:calc(50% - 26px)}
+  .g2,.g3{grid-template-columns:1fr}.cols{columns:1}
+  #main{padding:18px 18px 30px}.hero-meal{font-size:38px}
+  .ing-row{grid-template-columns:1fr 70px 70px 44px}.ing-row .sec{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="nav"></nav>
+  <main id="main">
+    <header class="top">
+      <div><h1 id="page-title"></h1><div class="sub" id="page-sub"></div></div>
+      <div class="clock" id="clock"></div>
+    </header>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="modal" class="modal hidden"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(() => {
+'use strict';
+const APP_VERSION = '1.3';
+const LS_KEY = 'kotikeskus.v1';
+
+/* ---------- Vakiot ---------- */
+const HV='Hedelmät & vihannekset', LE='Leipä', LK='Liha & kala', MJ='Maito & juusto', PK='Pakasteet',
+      KT='Kuivatuotteet', MS='Mausteet & säilykkeet', JU='Juomat', TT='Taloustarvikkeet', MU='Muut';
+const SECTIONS = [HV, LE, LK, MJ, PK, KT, MS, JU, TT, MU];
+const LOCS = ['Jääkaappi', 'Pakastin', 'Kuivakaappi', 'Vihannekset', 'Mausteet', 'Siivous & muut'];
+const PALETTE = [
+  ['','#2e6b4a'],['','#b8790e'],['','#2f5596'],['','#a3364b'],
+  ['','#6a54a0'],['','#1f7a7a'],['','#8a7a14'],['','#9a5530']
+];
+
+/* ---------- Ikonit ---------- */
+const P = {
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  chores:'<path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.5 1.5L8 4.5M3.5 12l1.5 1.5L8 10.5M3.5 18l1.5 1.5L8 16.5"/>',
+  menu:'<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10"/><path d="M18 21V3c-2.2 1.2-3.5 4-3.5 7.5V14H18"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 14h3M7.5 17.5h6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  left:'<path d="m15 6-6 6 6 6"/>', right:'<path d="m9 6 6 6-6 6"/>',
+  pantry:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M12 3v18M9.5 10.5v3M14.5 10.5v3"/>',
+  cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.8l2.4 11.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 7.5H6"/>',
+  book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/>',
+  cog:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  up:'<path d="m6 15 6-6 6 6"/>', down:'<path d="m6 9 6 6 6-6"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  leaf:'<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/>',
+  shuffle:'<path d="M3 7h4c4 0 6 10 10 10h4M3 17h4c1.5 0 2.6-1.4 3.6-3M14 9.5C15 8 16 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+  download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', upload:'<path d="M12 20V9M7 13l5-5 5 5M5 4h14"/>'
+};
+const ic = (n, w=2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+
+/* ---------- Apufunktiot ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const norm = s => String(s || '').trim().toLowerCase();
+const pad = n => String(n).padStart(2, '0');
+const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const today = () => isoOf(new Date());
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return isoOf(d); };
+const diff = (a, b) => Math.round((parse(b) - parse(a)) / 86400000);
+const WD = ['su','ma','ti','ke','to','pe','la'];
+const WDL = ['Sunnuntai','Maanantai','Tiistai','Keskiviikko','Torstai','Perjantai','Lauantai'];
+const MONN = ['Tammikuu','Helmikuu','Maaliskuu','Huhtikuu','Toukokuu','Kesäkuu','Heinäkuu','Elokuu','Syyskuu','Lokakuu','Marraskuu','Joulukuu'];
+const MON = ['tammikuuta','helmikuuta','maaliskuuta','huhtikuuta','toukokuuta','kesäkuuta','heinäkuuta','elokuuta','syyskuuta','lokakuuta','marraskuuta','joulukuuta'];
+const fmtShort = s => { const d = parse(s); return `${WD[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.`; };
+const fmtQty = q => (q === '' || q == null || isNaN(q)) ? '' : String(Math.round(Number(q) * 100) / 100).replace('.', ',');
+const toNum = v => { const s = String(v ?? '').trim().replace(',', '.'); if (s === '') return ''; const n = Number(s); return isNaN(n) ? '' : n; };
+const hashStr = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const colorOf = q => PALETTE[hashStr(q.recipeId || q.name) % PALETTE.length];
+
+/* ---------- Valmiit ohjeet oletusruoille ---------- */
+const STEPS = {
+  'Makaronilaatikko': ['Keitä makaronit kypsiksi suolalla maustetussa vedessä ja valuta.','Ruskista jauheliha ja hienonnettu sipuli pannulla. Mausta suolalla ja pippurilla.','Sekoita makaronit ja jauheliha voideltuun uunivuokaan.','Vatkaa kananmunat ja maito, mausta suolalla ja kaada vuokaan.','Ripottele pinnalle juustoraaste ja paista 200 °C:ssa noin 50 min, kunnes muna on hyytynyt.'],
+  'Tortillat': ['Ruskista jauheliha pannulla.','Lisää tacomauste ja vettä pakkauksen ohjeen mukaan, hauduta muutama minuutti.','Pilko kurkku, tomaatit ja salaatti.','Lämmitä tortillat pannulla tai mikrossa.','Kokoa pöydässä: jauheliha, vihannekset, juusto, salsa ja smetana.'],
+  'Kanapasta': ['Keitä pasta pakkauksen ohjeen mukaan.','Paista kuutioitu kanafilee pannulla kypsäksi, mausta suolalla ja pippurilla.','Lisää hienonnettu sipuli ja valkosipuli ja kuullota hetki.','Lisää parsakaali ja ruokakerma, hauduta 5 min.','Sekoita joukkoon pasta ja juustoraaste.'],
+  'Lihapullat ja perunamuusi': ['Turvota korppujauhot 1 dl:ssa vettä.','Sekoita jauheliha, turvotus, kananmuna, hienonnettu sipuli, suola ja pippuri.','Pyöritä pullat pellille ja paista 225 °C:ssa noin 15–20 min.','Keitä kuoritut perunat kypsiksi ja valuta.','Survo perunat, lisää kuuma maito ja voi, mausta suolalla.','Tarjoa puolukkahillon kanssa.'],
+  'Jauhelihakiusaus': ['Ruskista jauheliha ja sipuli, mausta suolalla ja pippurilla.','Kuori ja viipaloi perunat ohuiksi.','Lado voideltuun vuokaan kerroksittain perunaa ja jauhelihaa, ylimmäiseksi perunaa.','Kaada päälle ruokakerma ja ripottele juustoraaste.','Paista 200 °C:ssa noin 60 min, kunnes perunat ovat kypsiä.'],
+  'Lohikeitto': ['Kuori ja kuutioi perunat, porkkanat ja sipuli.','Keitä vihanneksia noin 1 litrassa vettä liemikuution kanssa noin 15 min.','Lisää kuutioitu lohi ja kerma, hauduta 5–7 min.','Mausta suolalla ja pippurilla ja lisää lopuksi tilli.'],
+  'Uunilohi ja perunat': ['Lohko perunat, sekoita öljyyn ja suolaan ja paista 225 °C:ssa noin 20 min.','Lisää lohi pellille, mausta suolalla ja sitruunalla.','Paista vielä noin 15–20 min, kunnes lohi on kypsää.','Tarjoa kermaviilin kanssa.'],
+  'Makkarakeitto': ['Kuori ja kuutioi perunat, porkkanat ja sipuli.','Keitä noin 1 litrassa vettä liemikuution kanssa noin 15 min.','Lisää kuutioitu makkara ja keitä vielä 5 min.','Mausta suolalla ja pippurilla.'],
+  'Spagetti bolognese': ['Ruskista jauheliha.','Lisää hienonnettu sipuli, valkosipuli ja raastettu porkkana, kuullota.','Lisää tomaattimurska, mausta suolalla, pippurilla ja oreganolla, hauduta 20 min.','Keitä spagetti pakkauksen ohjeen mukaan ja tarjoa kastikkeen kanssa.'],
+  'Kanakeitto': ['Kuori ja kuutioi perunat ja porkkanat, viipaloi purjo.','Keitä vihanneksia noin 1 litrassa vettä liemikuution kanssa 15 min.','Lisää kuutioitu kanafilee ja keitä 8–10 min, kunnes kana on kypsää.','Mausta suolalla ja pippurilla.'],
+  'Pinaattiletut': ['Lämmitä letut pannulla tai uunissa pakkauksen ohjeen mukaan.','Tarjoa puolukkahillon kanssa.'],
+  'Nakkikastike ja perunamuusi': ['Keitä kuoritut perunat kypsiksi ja tee muusi maidon ja voin kanssa.','Ruskista viipaloidut nakit ja sipuli pannulla.','Lisää ruokakerma ja ketsuppia maun mukaan, hauduta 5 min.'],
+  'Pyttipannu': ['Paista pyttipannu pannulla pakkauksen ohjeen mukaan.','Paista kananmunat erikseen.','Tarjoa punajuuren kanssa.'],
+  'Lasagne': ['Jauhelihakastike: ruskista jauheliha, lisää tomaattimurska ja mausteet, hauduta 10 min.','Valkokastike: sulata voi, sekoita joukkoon jauhot, lisää maito vähitellen ja keitä sakeaksi. Mausta suolalla.','Lado vuokaan kerroksittain lasagnelevyjä, jauhelihakastiketta ja valkokastiketta.','Ripottele pinnalle juustoraaste.','Paista 200 °C:ssa noin 40 min.'],
+  'Kana-riisiwokki': ['Keitä riisi pakkauksen ohjeen mukaan.','Paista suikaloitu kanafilee kuumalla pannulla kypsäksi.','Lisää wokkivihannekset ja paista muutama minuutti.','Mausta soijakastikkeella ja tarjoa riisin kanssa.'],
+  'Kotipizza': ['Liuota hiiva 2,5 dl:aan kädenlämpöistä vettä, lisää ripaus suolaa, loraus öljyä ja jauhot ja vaivaa taikinaksi.','Anna kohota 30 min.','Kauli pellille, levitä tomaattimurska ja täytteet.','Ripottele juustoraaste ja paista 250 °C:ssa 10–15 min.'],
+  'Broileri-kasvispelti': ['Pilko perunat, porkkanat ja paprika ja levitä pellille.','Nosta koipireidet päälle, valuta öljyä ja mausta suolalla, pippurilla ja paprikajauheella.','Paista 200 °C:ssa noin 45–50 min, kunnes kana on kypsää.']
+};
+
+/* ---------- Tallennus ---------- */
+const mem = {};
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e) { return mem[k] ?? null; } },
+  set(k,v){ try { localStorage.setItem(k, v); } catch(e) { mem[k] = v; } }
+};
+
+/* ---------- Oletusdata ---------- */
+function defaults() {
+  const ch = (name, interval) => ({ id: uid(), name, interval, lastDone: null });
+  const chores = [
+    ch('Kuivausrummun nukkasihti (sihdin alta)', 7), ch('Tiskikoneen suodatin', 7),
+    ch('Imurointi', 7), ch('Lattioiden pesu', 7), ch('Kylpyhuone ja vessa', 7),
+    ch('Lakanoiden vaihto', 7), ch('Roskat ja kierrätys', 7),
+    ch('Pyykinpesukoneen puhdistus', 30), ch('Jääkaapin puhdistus', 30),
+    ch('Liesituulettimen rasvasuodatin', 30), ch('Mikroaaltouunin puhdistus', 30), ch('Lattiakaivojen puhdistus', 30)
+  ];
+  const R = (name, portions, ings) => ({ id: uid(), name, portions, steps: [...(STEPS[name] || [])],
+    ingredients: ings.map(([n, q, u, s]) => ({ name: n, qty: q ?? '', unit: u || '', section: s || MU })) });
+  const recipes = [
+    R('Makaronilaatikko', 2, [['makaroni',400,'g',KT],['jauheliha',400,'g',LK],['sipuli',1,'kpl',HV],['maito',6,'dl',MJ],['kananmunat',3,'kpl',MJ],['juustoraaste',100,'g',MJ]]),
+    R('Tortillat', 1, [['tortillalevyt',8,'kpl',LE],['jauheliha',400,'g',LK],['tacomauste',1,'pss',MS],['salsa',1,'prk',MS],['kurkku',1,'kpl',HV],['tomaatti',2,'kpl',HV],['jäävuorisalaatti',1,'kpl',HV],['juustoraaste',150,'g',MJ],['smetana',1,'prk',MJ]]),
+    R('Kanapasta', 2, [['pasta',400,'g',KT],['kanafilee',500,'g',LK],['ruokakerma',2,'dl',MJ],['sipuli',1,'kpl',HV],['valkosipuli',2,'kynttä',HV],['pakasteparsakaali',250,'g',PK],['juustoraaste',100,'g',MJ]]),
+    R('Lihapullat ja perunamuusi', 2, [['jauheliha',500,'g',LK],['korppujauhot',1,'dl',KT],['kananmunat',1,'kpl',MJ],['sipuli',1,'kpl',HV],['perunat',1000,'g',HV],['maito',2,'dl',MJ],['voi',50,'g',MJ],['puolukkahillo',1,'prk',MS]]),
+    R('Jauhelihakiusaus', 2, [['perunat',1000,'g',HV],['jauheliha',400,'g',LK],['sipuli',1,'kpl',HV],['ruokakerma',4,'dl',MJ],['juustoraaste',100,'g',MJ]]),
+    R('Lohikeitto', 2, [['lohifilee',400,'g',LK],['perunat',800,'g',HV],['porkkana',2,'kpl',HV],['sipuli',1,'kpl',HV],['kerma',2,'dl',MJ],['tilli',1,'ps',HV],['kalaliemikuutio',1,'kpl',MS]]),
+    R('Uunilohi ja perunat', 1, [['lohifilee',500,'g',LK],['perunat',800,'g',HV],['sitruuna',1,'kpl',HV],['kermaviili',1,'prk',MJ]]),
+    R('Makkarakeitto', 2, [['lenkkimakkara',400,'g',LK],['perunat',800,'g',HV],['porkkana',2,'kpl',HV],['sipuli',1,'kpl',HV],['lihaliemikuutio',1,'kpl',MS]]),
+    R('Spagetti bolognese', 2, [['spagetti',400,'g',KT],['jauheliha',400,'g',LK],['tomaattimurska',2,'prk',MS],['sipuli',1,'kpl',HV],['valkosipuli',2,'kynttä',HV],['porkkana',1,'kpl',HV]]),
+    R('Kanakeitto', 2, [['kanafilee',400,'g',LK],['perunat',600,'g',HV],['porkkana',2,'kpl',HV],['purjo',1,'kpl',HV],['kanaliemikuutio',1,'kpl',MS]]),
+    R('Pinaattiletut', 1, [['pinaattiletut',2,'pkt',PK],['puolukkahillo',1,'prk',MS]]),
+    R('Nakkikastike ja perunamuusi', 1, [['nakit',400,'g',LK],['sipuli',1,'kpl',HV],['ruokakerma',2,'dl',MJ],['ketsuppi','','',MS],['perunat',1000,'g',HV],['maito',2,'dl',MJ],['voi',50,'g',MJ]]),
+    R('Pyttipannu', 1, [['pyttipannu (pakaste)',750,'g',PK],['kananmunat',3,'kpl',MJ],['punajuuri',1,'prk',MS]]),
+    R('Lasagne', 2, [['lasagnelevyt',1,'pkt',KT],['jauheliha',400,'g',LK],['tomaattimurska',2,'prk',MS],['maito',5,'dl',MJ],['vehnäjauhot',0.5,'dl',KT],['voi',50,'g',MJ],['juustoraaste',150,'g',MJ]]),
+    R('Kana-riisiwokki', 1, [['kanafilee',400,'g',LK],['riisi',3,'dl',KT],['wokkivihannekset',500,'g',PK],['soijakastike','','',MS]]),
+    R('Kotipizza', 1, [['vehnäjauhot',5,'dl',KT],['hiiva',1,'pss',MJ],['tomaattimurska',1,'prk',MS],['juustoraaste',200,'g',MJ],['kinkku',150,'g',LK],['ananas',1,'prk',MS]]),
+    R('Broileri-kasvispelti', 1, [['broilerin koipireidet',1,'kg',LK],['perunat',600,'g',HV],['porkkana',3,'kpl',HV],['paprika',1,'kpl',HV]])
+  ];
+  const pi = (name, loc, section, track, qty, unit = '', min = 0) => ({ id: uid(), name, loc, section, track, qty, unit, min });
+  const pantry = [
+    pi('Maito','Jääkaappi',MJ,'count',2,'l',1), pi('Jogurtti','Jääkaappi',MJ,'count',4,'prk',2),
+    pi('Kananmunat','Jääkaappi',MJ,'count',10,'kpl',4), pi('Voi','Jääkaappi',MJ,'check',1),
+    pi('Juustoraaste','Jääkaappi',MJ,'check',1), pi('Juusto','Jääkaappi',MJ,'check',1),
+    pi('Leikkele','Jääkaappi',LK,'check',1), pi('Ruokakerma','Jääkaappi',MJ,'check',1),
+    pi('Ketsuppi','Jääkaappi',MS,'check',1), pi('Puolukkahillo','Jääkaappi',MS,'check',1),
+    pi('Jauheliha','Pakastin',LK,'count',2,'pkt',1), pi('Kanafilee','Pakastin',LK,'count',2,'pkt',1),
+    pi('Pakastevihannekset','Pakastin',PK,'check',1), pi('Leipä','Pakastin',LE,'check',1),
+    pi('Makaroni','Kuivakaappi',KT,'check',1), pi('Spagetti','Kuivakaappi',KT,'check',1),
+    pi('Riisi','Kuivakaappi',KT,'check',1), pi('Vehnäjauhot','Kuivakaappi',KT,'check',1),
+    pi('Kaurahiutaleet','Kuivakaappi',KT,'check',1), pi('Kahvi','Kuivakaappi',JU,'check',1),
+    pi('Tomaattimurska','Kuivakaappi',MS,'count',2,'prk',1),
+    pi('Suola','Mausteet',MS,'check',1), pi('Mustapippuri','Mausteet',MS,'check',1), pi('Tacomauste','Mausteet',MS,'check',1),
+    pi('Wc-paperi','Siivous & muut',TT,'count',8,'rll',4), pi('Astianpesukonetabletit','Siivous & muut',TT,'check',1),
+    pi('Pyykinpesuaine','Siivous & muut',TT,'check',1)
+  ];
+  pantry.push(...staples());
+  const byName = n => recipes.find(r => r.name === n);
+  const queue = ['Makaronilaatikko','Tortillat','Kanapasta','Lohikeitto','Pinaattiletut'].map(n => {
+    const r = byName(n); return { id: uid(), recipeId: r.id, name: r.name, left: r.portions, shopped: false };
+  });
+  return { version: 3, chores, recipes, pantry, queue, shopping: [], events: [], mealCursor: today(),
+           settings: { autoAdvance: true, pantryAutoShop: true, keepAwake: false, awakeMinutes: 10 } };
+}
+
+/* Perusainekset, jotka lisättiin versiossa 2 */
+function staples() {
+  const pi = (name, loc, section) => ({ id: uid(), name, loc, section, track: 'check', qty: 1, unit: '', min: 0 });
+  return [pi('Perunat','Vihannekset',HV), pi('Sipuli','Vihannekset',HV), pi('Valkosipuli','Vihannekset',HV), pi('Porkkana','Vihannekset',HV),
+    pi('Kerma','Jääkaappi',MJ), pi('Pasta','Kuivakaappi',KT), pi('Korppujauhot','Kuivakaappi',KT),
+    pi('Lihaliemikuutio','Mausteet',MS), pi('Kanaliemikuutio','Mausteet',MS), pi('Soijakastike','Mausteet',MS)];
+}
+function load() {
+  try {
+    const s = store.get(LS_KEY);
+    if (s) { const o = JSON.parse(s); const d = defaults();
+      for (const k of Object.keys(d)) if (o[k] === undefined) o[k] = d[k];
+      o.settings = { ...d.settings, ...o.settings };
+      if (!(o.version >= 2)) { for (const p of staples()) if (!o.pantry.some(x => norm(x.name) === norm(p.name))) o.pantry.push(p); o.version = 2; }
+      if (!(o.version >= 3)) { for (const r of o.recipes) if (!r.steps || !r.steps.length) r.steps = [...(STEPS[r.name] || [])]; o.version = 3; }
+      return o; }
+  } catch (e) { console.warn(e); }
+  return defaults();
+}
+let state = load();
+const save = () => store.set(LS_KEY, JSON.stringify(state));
+
+/* ---------- Logiikka: kotityöt ---------- */
+function choreInfo(c) {
+  const t = today();
+  if (!c.lastDone) return { due: t, days: 0, st: 'new' };
+  const due = addDays(c.lastDone, c.interval), d = diff(t, due);
+  return { due, days: d, st: d < 0 ? 'late' : d === 0 ? 'today' : 'ok' };
+}
+function choreLabel(i) {
+  if (i.st === 'new') return 'Ei vielä kuitattu';
+  if (i.days < 0) return `Myöhässä ${-i.days} pv`;
+  if (i.days === 0) return 'Tänään';
+  if (i.days === 1) return 'Huomenna';
+  return `${fmtShort(i.due)}`;
+}
+function ago(s) { const d = diff(s, today()); return d === 0 ? 'tänään' : d === 1 ? 'eilen' : `${d} pv sitten`; }
+function intervalText(n) {
+  if (n === 1) return 'Joka päivä'; if (n === 7) return 'Kerran viikossa'; if (n === 14) return 'Joka toinen viikko';
+  if (n === 30) return 'Kerran kuukaudessa'; if (n % 30 === 0) return `${n/30} kuukauden välein`;
+  if (n % 7 === 0) return `${n/7} viikon välein`; return `${n} päivän välein`;
+}
+function choreGroup(n) { return n <= 1 ? 'Päivittäin' : n <= 7 ? 'Viikoittain' : n <= 31 ? 'Kuukausittain' : 'Harvemmin'; }
+
+/* ---------- Logiikka: ruokalista ---------- */
+function advanceMeals() {
+  const t = today(); let d = diff(state.mealCursor, t);
+  if (d <= 0) return false;
+  if (state.settings.autoAdvance) {
+    while (d > 0 && state.queue.length) { consumeOne(); d--; }
+  }
+  state.mealCursor = t; save(); return true;
+}
+function consumeOne() {
+  const q = state.queue[0]; if (!q) return;
+  q.left--; if (q.left <= 0) state.queue.shift();
+}
+function mealDays(n) {
+  const out = []; let date = today();
+  for (const q of state.queue) for (let i = 0; i < q.left; i++) {
+    if (out.length >= n) return out; out.push({ date, q, i }); date = addDays(date, 1);
+  }
+  while (out.length < n) { out.push({ date, q: null }); date = addDays(date, 1); }
+  return out;
+}
+function queueSpans() {
+  const m = {}; let date = today();
+  for (const q of state.queue) { const s = date; date = addDays(date, q.left); m[q.id] = [s, addDays(date, -1)]; }
+  return m;
+}
+const recipeById = id => state.recipes.find(r => r.id === id);
+function pendingIngredients() {
+  const map = new Map();
+  for (const q of state.queue) {
+    if (q.shopped || !q.recipeId) continue;
+    const r = recipeById(q.recipeId); if (!r) continue;
+    for (const g of r.ingredients) {
+      const key = norm(g.name) + '|' + norm(g.unit);
+      const e = map.get(key) || { key, name: g.name, unit: g.unit, qty: '', section: g.section, from: [] };
+      if (g.qty !== '' && !isNaN(g.qty)) e.qty = (e.qty === '' ? 0 : e.qty) + Number(g.qty);
+      if (!e.from.includes(r.name)) e.from.push(r.name);
+      map.set(key, e);
+    }
+  }
+  return [...map.values()];
+}
+
+/* ---------- Logiikka: kaapit & ostoslista ---------- */
+const pantryByName = n => state.pantry.find(p => norm(p.name) === norm(n));
+const isOut = p => p.qty <= 0;
+const isLow = p => p.track === 'count' && p.min > 0 && p.qty > 0 && p.qty <= p.min;
+const onList = p => state.shopping.some(s => !s.done && (s.pantryId === p.id || norm(s.name) === norm(p.name)));
+/* "Mitä voin tehdä nyt?" – vertaa reseptejä kaappien sisältöön */
+function pantryMatch(ingName) {
+  const n = norm(ingName);
+  let p = state.pantry.find(x => norm(x.name) === n);
+  if (!p) p = state.pantry.find(x => { const m = norm(x.name); return m.length >= 4 && n.length >= 4 && (n.includes(m) || m.includes(n)); });
+  return p || null;
+}
+function canMake() {
+  return state.recipes.map(r => {
+    const have = [], missing = [], unknown = [];
+    for (const g of r.ingredients) {
+      const p = pantryMatch(g.name);
+      if (!p) unknown.push(g); else if (p.qty > 0) have.push(g); else missing.push({ ...g, p });
+    }
+    return { r, have, missing, unknown, total: r.ingredients.length };
+  }).sort((a, b) => a.missing.length - b.missing.length || a.unknown.length - b.unknown.length || b.have.length - a.have.length || a.r.name.localeCompare(b.r.name, 'fi'));
+}
+function guessSection(name) {
+  const p = pantryByName(name); if (p) return p.section;
+  for (const r of state.recipes) for (const g of r.ingredients) if (norm(g.name) === norm(name)) return g.section;
+  return MU;
+}
+function addShopping(item) {
+  let name = String(item.name || '').trim(); if (!name) return; name = name.charAt(0).toUpperCase() + name.slice(1);
+  const unit = item.unit || '', qty = item.qty === undefined ? '' : item.qty;
+  const ex = state.shopping.find(s => !s.done && norm(s.name) === norm(name) && norm(s.unit) === norm(unit));
+  if (ex) {
+    if (qty !== '' && ex.qty !== '') ex.qty = Number(ex.qty) + Number(qty);
+    else if (qty !== '' && ex.qty === '') ex.qty = qty;
+    return;
+  }
+  const p = item.pantryId ? state.pantry.find(x => x.id === item.pantryId) : pantryByName(name);
+  state.shopping.push({ id: uid(), name, qty, unit, section: item.section || guessSection(name),
+    done: false, source: item.source || 'manual', pantryId: p ? p.id : null });
+}
+function parseQuick(text) {
+  const m = String(text).trim().match(/^(.*?)(?:\s+(\d+(?:[.,]\d+)?)\s*([a-zäö]{0,5}))?$/i);
+  if (!m || !m[1]) return { name: String(text).trim(), qty: '', unit: '' };
+  return { name: m[1], qty: m[2] ? toNum(m[2]) : '', unit: m[3] || '' };
+}
+
+/* ---------- Logiikka: kalenteri ---------- */
+let calMonth = today().slice(0, 8) + '01';
+const evSort = (a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99'));
+const upcomingEvents = days => state.events.filter(e => { const d = diff(today(), e.date); return d >= 0 && (days == null || d <= days); }).sort(evSort);
+const relDays = d => d === 0 ? 'Tänään' : d === 1 ? 'Huomenna' : `${d} pv päästä`;
+const isSoon = e => { const d = diff(today(), e.date); return d >= 0 && d <= (e.remind ?? 3); };
+function evRow(e) {
+  const dd = parse(e.date), d = diff(today(), e.date);
+  return `<div class="row evrow"><div class="when"><div class="d1">${dd.getDate()}.${dd.getMonth() + 1}.</div><div class="d2">${WD[dd.getDay()]}</div></div>
+    <div class="grow"><button class="title" data-a="editEvent" data-id="${e.id}">${esc(e.title)}</button>
+      <div class="small muted">${e.time ? 'klo ' + esc(e.time.replace(':', '.')) : 'koko päivä'}${e.note ? ', ' + esc(e.note) : ''}</div></div>
+    <span class="pill ${d === 0 ? 'late' : isSoon(e) ? 'today' : ''}">${relDays(d)}</span></div>`;
+}
+
+/* ---------- Näytön pito päällä (Wake Lock) ---------- */
+let wakeLock = null, awakeTimer = null;
+const wakeSupported = 'wakeLock' in navigator;
+function awakeStatus() {
+  const el = document.getElementById('awake-status'); if (!el) return;
+  el.textContent = !wakeSupported ? 'Tämä selain ei tue toimintoa.' : !state.settings.keepAwake ? 'Pois päältä.' :
+    wakeLock ? `Näyttö pysyy päällä ${state.settings.awakeMinutes} min viimeisestä kosketuksesta.` : 'Odottaa kosketusta.';
+}
+async function wakeOn() {
+  if (!state.settings.keepAwake || !wakeSupported || document.hidden || wakeLock) return awakeStatus();
+  try { wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release', () => { wakeLock = null; awakeStatus(); }); } catch (e) { wakeLock = null; }
+  awakeStatus();
+}
+function wakeOff() { clearTimeout(awakeTimer); if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } awakeStatus(); }
+function touched() {
+  if (!state.settings.keepAwake) return wakeOff();
+  wakeOn(); clearTimeout(awakeTimer);
+  awakeTimer = setTimeout(wakeOff, state.settings.awakeMinutes * 60000);
+}
+document.addEventListener('pointerdown', touched, { passive: true });
+document.addEventListener('keydown', touched, { passive: true });
+
+/* ---------- Undo & toast ---------- */
+let toastTimer;
+function toast(msg, undo) {
+  const t = document.getElementById('toast');
+  t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button data-a="undo">Kumoa</button>' : ''}`;
+  t.classList.remove('hidden'); t._undo = undo;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 4500);
+}
+function act(fn, msg) {
+  const snap = JSON.stringify(state);
+  const r = fn(); save(); render();
+  const m = typeof msg === 'function' ? msg(r) : msg;
+  if (m) toast(m, () => { state = JSON.parse(snap); save(); render(); });
+}
+
+/* ---------- Näkymät ---------- */
+const ROUTES = [
+  ['home','Koti','home'],['calendar','Kalenteri','cal'],['chores','Kotityöt','chores'],['menu','Ruokalista','menu'],
+  ['pantry','Kaapit','pantry'],['shop','Ostoslista','cart'],['recipes','Reseptit','book'],['settings','Asetukset','cog']
+];
+let route = location.hash.slice(1) || 'home';
+let pantryFilter = 'all';
+
+function renderNav() {
+  const dueN = state.chores.filter(c => choreInfo(c).days <= 0).length;
+  const shopN = state.shopping.filter(s => !s.done).length;
+  const evN = state.events.filter(e => { const d = diff(today(), e.date); return d >= 0 && d <= (e.remind ?? 3); }).length;
+  const badges = { chores: dueN, shop: shopN, calendar: evN };
+  document.getElementById('nav').innerHTML =
+    ROUTES.map(([k, label, icon]) => `<button class="nav-btn ${route === k ? 'active' : ''}" data-a="go" data-r="${k}">
+      ${ic(icon)}<span>${label}</span>${badges[k] ? `<span class="badge">${badges[k]}</span>` : ''}</button>`).join('');
+}
+
+function choreRow(c, showEdit) {
+  const i = choreInfo(c);
+  const sub = c.lastDone ? `Viimeksi ${ago(c.lastDone)}, ${intervalText(c.interval)}` : intervalText(c.interval);
+  return `<div class="row">
+    <button class="check" data-a="choreDone" data-id="${c.id}" aria-label="Merkitse tehdyksi">${ic('check', 3)}</button>
+    <div class="grow"><div class="title">${esc(c.name)}</div><div class="small muted">${sub}</div></div>
+    <span class="pill ${i.st}">${choreLabel(i)}</span>
+    ${showEdit ? `<button class="icon-btn plain" data-a="editChore" data-id="${c.id}" aria-label="Muokkaa">${ic('edit')}</button>` : ''}
+  </div>`;
+}
+function mealChip(q, cls = 'meal') {
+  if (!q) return `<div class="no-meal">Ei suunniteltu</div>`;
+  const [bg, fg] = colorOf(q);
+  return `<div class="${cls}" style="--c:${fg}">${esc(q.name)}</div>`;
+}
+
+const views = {
+  home() {
+    const days = mealDays(4), t0 = days[0];
+    const chores = state.chores.map(c => ({ c, i: choreInfo(c) }));
+    const due = chores.filter(x => x.i.days <= 0).sort((a, b) => a.i.days - b.i.days);
+    const upcoming = chores.filter(x => x.i.days > 0).sort((a, b) => a.i.days - b.i.days).slice(0, 3);
+    const open = state.shopping.filter(s => !s.done);
+    const needs = state.pantry.filter(p => (isOut(p) || isLow(p)));
+    const needsNotListed = needs.filter(p => !onList(p));
+    const evs = upcomingEvents(14).filter(e => diff(today(), e.date) <= Math.max(14, e.remind ?? 3)).slice(0, 4);
+    const moreEv = upcomingEvents().length - evs.length;
+    let heroSub = '';
+    if (t0.q) heroSub = t0.q.left > 1 ? `Riittää myös huomiseksi${t0.q.left > 2 ? ` (vielä ${t0.q.left} kertaa)` : ''}` : 'Viimeinen kerta tätä ruokaa';
+    return `<div class="grid g2">
+      <div class="stack">
+        <div class="card hero">
+          <div class="hero-label">Tänään ruokana</div>
+          ${t0.q ? `<div class="hero-meal">${esc(t0.q.name)}</div><div class="muted">${heroSub}</div>`
+                 : `<div class="hero-meal muted">Ei suunniteltu</div><div class="muted">Lisää ruokia ruokalistaan.</div>`}
+          <div class="next-days">${days.slice(1).map(d => {
+              if (!d.q) return `<div class="nd muted"><span class="d">${fmtShort(d.date)}</span>Ei suunniteltu</div>`;
+              const [bg, fg] = colorOf(d.q);
+              return `<div class="nd" style="--c:${fg}"><span class="d">${fmtShort(d.date)}</span>${esc(d.q.name)}</div>`; }).join('')}</div>
+          <div class="toolbar" style="margin-top:14px">
+            <button class="btn sm" data-a="go" data-r="menu">${ic('menu')}Ruokalista</button>
+            <button class="btn sm" data-a="canMake">${ic('pantry')}Mitä voin tehdä nyt?</button>
+            ${t0.q && t0.q.recipeId && recipeById(t0.q.recipeId) ? `<button class="btn sm" data-a="viewRecipe" data-id="${t0.q.recipeId}">${ic('book')}Resepti</button>` : ''}
+            ${t0.q ? `<button class="btn sm ghost" data-a="skipToday">Tänään jotain muuta</button>` : ''}
+          </div>
+        </div>
+        <div class="card">
+          <h2>Kotityöt<span class="pill ${due.length ? 'late' : ''}">${due.length ? due.length + ' tehtävää' : 'Kaikki tehty'}</span></h2>
+          ${due.length ? due.map(x => choreRow(x.c)).join('') : `<div class="empty">Ei erääntyneitä töitä</div>`}
+          ${upcoming.length ? `<div class="section-title" style="margin-top:16px">Seuraavaksi</div>${upcoming.map(x =>
+            `<div class="row"><div class="grow"><div class="title" style="font-weight:550">${esc(x.c.name)}</div></div><span class="pill">${choreLabel(x.i)}</span></div>`).join('')}` : ''}
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h2>Tulossa<button class="btn sm ghost" data-a="newEvent">${ic('plus')}Lisää</button></h2>
+          ${evs.length ? evs.map(evRow).join('') : `<div class="empty">Ei tapahtumia seuraavan kahden viikon aikana</div>`}
+          ${moreEv ? `<button class="btn ghost" data-a="go" data-r="calendar">Kalenteri (${moreEv} myöhemmin)</button>` : ''}
+        </div>
+        <div class="card">
+          <h2>Ostoslista<span class="pill">${open.length} tuotetta</span></h2>
+          <div class="add-row" style="margin-bottom:8px">
+            <input type="text" id="quick-home" placeholder="Lisää ostoslistalle, esim. banaanit 6" data-enter="quickAdd">
+            <button class="btn primary" data-a="quickAdd" data-src="quick-home">${ic('plus')}</button>
+          </div>
+          ${open.slice(0, 8).map(s => `<div class="row"><button class="check" data-a="shopToggle" data-id="${s.id}">${ic('check',3)}</button>
+            <div class="grow"><span class="title">${esc(s.name)}</span> <span class="muted small">${fmtQty(s.qty)} ${esc(s.unit)}</span></div></div>`).join('')
+            || `<div class="empty">Ostoslista on tyhjä</div>`}
+          ${open.length > 8 ? `<button class="btn ghost" data-a="go" data-r="shop">Näytä kaikki (${open.length})</button>` : ''}
+        </div>
+        <div class="card">
+          <h2>Kaapeista loppu tai vähissä<span class="pill ${needs.length ? 'low' : ''}">${needs.length}</span></h2>
+          ${needs.map(p => `<div class="row ${isOut(p) ? 'out' : ''}"><div class="grow"><span class="title">${esc(p.name)}</span>
+             <span class="muted small">${p.track === 'count' ? fmtQty(p.qty) + ' ' + esc(p.unit) : ''}</span></div>
+             <span class="pill ${isOut(p) ? 'out' : 'low'}">${isOut(p) ? 'Loppu' : 'Vähissä'}</span>
+             <button class="icon-btn ${onList(p) ? 'on' : ''}" data-a="pantryToShop" data-id="${p.id}" aria-label="Ostoslistalle">${ic('cart')}</button></div>`).join('')
+             || `<div class="empty">Kaikkea on kaapeissa</div>`}
+          ${needsNotListed.length > 1 ? `<button class="btn" style="margin-top:8px" data-a="needsToShop">${ic('cart')}Lisää kaikki ostoslistalle (${needsNotListed.length})</button>` : ''}
+        </div>
+      </div>
+    </div>`;
+  },
+
+  calendar() {
+    const m0 = parse(calMonth), y = m0.getFullYear(), mo = m0.getMonth(), t = today();
+    const off = (m0.getDay() + 6) % 7, start = addDays(calMonth, -off);
+    const dim = new Date(y, mo + 1, 0).getDate(), cells = Math.ceil((off + dim) / 7) * 7;
+    const byDate = {}; for (const e of [...state.events].sort(evSort)) (byDate[e.date] ||= []).push(e);
+    let grid = ['ma','ti','ke','to','pe','la','su'].map(w => `<div class="wd">${w}</div>`).join('');
+    for (let i = 0; i < cells; i++) {
+      const ds = addDays(start, i), dd = parse(ds), evl = byDate[ds] || [];
+      grid += `<div class="mday ${dd.getMonth() !== mo ? 'other' : ''} ${ds === t ? 'is-today' : ''}" data-a="calDay" data-d="${ds}">
+        <div class="dn">${dd.getDate()}.</div>
+        ${evl.slice(0, 3).map(e => `<button class="ev ${isSoon(e) ? 'soon' : ''}" data-a="editEvent" data-id="${e.id}">${esc(e.title)}${e.time ? ' <small>' + esc(e.time.replace(':', '.')) + '</small>' : ''}</button>`).join('')}
+        ${evl.length > 3 ? `<span class="more">+${evl.length - 3} muuta</span>` : ''}</div>`;
+    }
+    const up = upcomingEvents().slice(0, 12);
+    return `<div class="toolbar" style="margin-bottom:16px">
+        <button class="icon-btn" data-a="calNav" data-d="-1" aria-label="Edellinen kuukausi">${ic('left')}</button>
+        <div style="font-size:21px;font-weight:750;min-width:190px;text-align:center">${MONN[mo]} ${y}</div>
+        <button class="icon-btn" data-a="calNav" data-d="1" aria-label="Seuraava kuukausi">${ic('right')}</button>
+        <button class="btn sm" data-a="calNav" data-d="0">Tänään</button>
+        <button class="btn primary" data-a="newEvent">${ic('plus')}Uusi tapahtuma</button>
+      </div>
+      <div class="grid g-cal">
+        <div class="card"><div class="mcal">${grid}</div>
+</div>
+        <div class="card"><h2>Tulevat</h2>${up.length ? up.map(evRow).join('') : '<div class="empty">Ei tulevia tapahtumia</div>'}</div>
+      </div>`;
+  },
+
+  chores() {
+    const groups = {};
+    for (const c of state.chores) (groups[choreGroup(c.interval)] ||= []).push(c);
+    const order = ['Päivittäin','Viikoittain','Kuukausittain','Harvemmin'];
+    return `<div class="toolbar" style="margin-bottom:16px"><button class="btn primary" data-a="editChore">${ic('plus')}Uusi kotityö</button>
+</div>
+      <div class="grid g2">${order.filter(g => groups[g]).map(g => {
+        const list = groups[g].sort((a, b) => choreInfo(a).days - choreInfo(b).days);
+        return `<div class="card"><h2>${g}</h2>${list.map(c => choreRow(c, true)).join('')}</div>`; }).join('')
+        || `<div class="card empty">Ei kotitöitä. Lisää ensimmäinen.</div>`}</div>`;
+  },
+
+  menu() {
+    const spans = queueSpans(), n = pendingIngredients().length, t = today();
+    const qHtml = state.queue.map((q, idx) => {
+      const [bg, fg] = colorOf(q), [a, b] = spans[q.id];
+      const when = a === b ? fmtShort(a) : `${fmtShort(a)} – ${fmtShort(b)}`;
+      return `<div class="row">
+        <div class="swatch" style="background:${fg}"></div>
+        <div class="grow"><div class="title">${esc(q.name)}${q.shopped ? '<span class="tag">ainekset listalla</span>' : ''}</div>
+          <div class="small muted">${when}</div></div>
+        <div class="stepper"><button data-a="qLeft" data-id="${q.id}" data-d="-1" aria-label="Vähemmän">−</button>
+          <span class="val">${q.left} ${q.left === 1 ? 'krt' : 'krt'}</span>
+          <button data-a="qLeft" data-id="${q.id}" data-d="1" aria-label="Enemmän">+</button></div>
+        <div class="q-actions">
+          <button class="icon-btn plain" data-a="qMove" data-id="${q.id}" data-d="-1" ${idx === 0 ? 'disabled' : ''} aria-label="Ylös">${ic('up')}</button>
+          <button class="icon-btn plain" data-a="qMove" data-id="${q.id}" data-d="1" ${idx === state.queue.length - 1 ? 'disabled' : ''} aria-label="Alas">${ic('down')}</button>
+          <button class="icon-btn plain" data-a="qDel" data-id="${q.id}" aria-label="Poista">${ic('x')}</button>
+        </div></div>`; }).join('');
+    // kalenteri: alkaa tämän viikon maanantaista, 3 viikkoa
+    const d0 = parse(t), mondayOff = (d0.getDay() + 6) % 7, start = addDays(t, -mondayOff);
+    const md = mealDays(21), byDate = Object.fromEntries(md.map(x => [x.date, x.q]));
+    let cal = ['ma','ti','ke','to','pe','la','su'].map(w => `<div class="wd">${w}</div>`).join('');
+    for (let i = 0; i < 21; i++) {
+      const ds = addDays(start, i), dd = parse(ds), past = ds < t;
+      cal += `<div class="day ${past ? 'past' : ''} ${ds === t ? 'is-today' : ''}"><div class="dn">${dd.getDate()}.${dd.getMonth() + 1}.${ds === t ? ' tänään' : ''}</div>
+        ${past ? '' : mealChip(byDate[ds] ?? null)}</div>`;
+    }
+    return `<div class="toolbar" style="margin-bottom:16px">
+        <button class="btn primary" data-a="addMeal">${ic('plus')}Lisää ruoka</button>
+        <button class="btn" data-a="ingToShop" ${n ? '' : 'disabled'}>${ic('cart')}Ainekset ostoslistalle${n ? ` (${n})` : ''}</button>
+        <button class="btn" data-a="canMake">${ic('pantry')}Mitä voin tehdä nyt?</button>
+        <button class="btn ghost" data-a="fillWeek">${ic('shuffle')}Täytä 7 päivää</button>
+      </div>
+      <div class="stack">
+        <div class="card"><h2>Kalenteri</h2><div class="cal">${cal}</div></div>
+        <div class="card"><h2>Ruokajono<span class="muted small" style="font-weight:400">kerrat = päivälliset</span></h2>
+          ${qHtml || `<div class="empty">Ruokalista on tyhjä. Lisää ruokia jonoon.</div>`}
+
+        </div>
+      </div>`;
+  },
+
+  pantry() {
+    const needs = state.pantry.filter(p => (isOut(p) || isLow(p)) && !onList(p));
+    const filt = p => pantryFilter === 'all' || isOut(p) || isLow(p);
+    const locs = [...LOCS, ...new Set(state.pantry.map(p => p.loc).filter(l => !LOCS.includes(l)))];
+    const cards = locs.map(loc => {
+      const items = state.pantry.filter(p => p.loc === loc && filt(p)).sort((a, b) => a.name.localeCompare(b.name, 'fi'));
+      if (!items.length) return '';
+      return `<div class="card"><h2>${esc(loc)}</h2>${items.map(p => {
+        const inStock = p.qty > 0;
+        const status = isOut(p) ? '<span class="pill out">Loppu</span>' : isLow(p) ? '<span class="pill low">Vähissä</span>' : '';
+        return `<div class="row ${inStock ? '' : 'out'}">
+          <button class="check sq ${inStock ? 'on' : ''}" data-a="pantryToggle" data-id="${p.id}" aria-label="On kaapissa">${ic('check', 3)}</button>
+          <div class="grow"><button class="title" data-a="editPantry" data-id="${p.id}">${esc(p.name)}</button> ${status}</div>
+          ${p.track === 'count' ? `<div class="stepper"><button data-a="pantryStep" data-id="${p.id}" data-d="-1">−</button>
+            <span class="val">${fmtQty(p.qty)} ${esc(p.unit)}</span><button data-a="pantryStep" data-id="${p.id}" data-d="1">+</button></div>` : ''}
+          <button class="icon-btn ${onList(p) ? 'on' : ''}" data-a="pantryToShop" data-id="${p.id}" aria-label="Ostoslistalle">${ic('cart')}</button>
+        </div>`; }).join('')}</div>`; }).join('');
+    return `<div class="toolbar" style="margin-bottom:16px">
+        <div class="chips"><button class="chip ${pantryFilter === 'all' ? 'active' : ''}" data-a="pFilter" data-f="all">Kaikki</button>
+          <button class="chip ${pantryFilter === 'need' ? 'active' : ''}" data-a="pFilter" data-f="need">Loppu tai vähissä</button></div>
+        <button class="btn primary" data-a="editPantry">${ic('plus')}Uusi tuote</button>
+        <button class="btn" data-a="canMake">${ic('menu')}Mitä voin tehdä nyt?</button>
+        ${needs.length ? `<button class="btn" data-a="needsToShop">${ic('cart')}Puuttuvat ostoslistalle (${needs.length})</button>` : ''}
+      </div>
+      <p class="small muted" style="margin:0 0 18px">Ruksi tarkoittaa, että tuotetta on. ${state.settings.pantryAutoShop ? 'Loppunut tuote siirtyy ostoslistalle.' : ''}</p>
+      <div class="cols">${cards || '<div class="card empty">Ei näytettäviä tuotteita.</div>'}</div>`;
+  },
+
+  shop() {
+    const open = state.shopping.filter(s => !s.done), done = state.shopping.filter(s => s.done);
+    const srcTag = s => s.source === 'menu' ? '<span class="tag">ruokalista</span>' : s.source === 'pantry' ? '<span class="tag">kaappi</span>' : '';
+    const row = s => `<div class="row ${s.done ? 'done' : ''}">
+      <button class="check ${s.done ? 'on' : ''}" data-a="shopToggle" data-id="${s.id}" aria-label="Ostettu">${ic('check', 3)}</button>
+      <div class="grow"><button class="title" data-a="editShop" data-id="${s.id}">${esc(s.name)}</button>
+        <span class="muted small">${fmtQty(s.qty)} ${esc(s.unit)}</span>${srcTag(s)}</div></div>`;
+    const sections = SECTIONS.concat([...new Set(open.map(s => s.section))].filter(x => !SECTIONS.includes(x)))
+      .map(sec => { const it = open.filter(s => s.section === sec); return it.length ? `<div class="card"><h2>${esc(sec)}<span class="muted small">${it.length}</span></h2>${it.map(row).join('')}</div>` : ''; }).join('');
+    return `<div class="card" style="margin-bottom:20px"><div class="add-row">
+        <input type="text" id="quick-shop" placeholder="Lisää tuote, esim. maito 2 l" data-enter="quickAdd">
+        <button class="btn primary" data-a="quickAdd" data-src="quick-shop">${ic('plus')}Lisää</button></div></div>
+      ${open.length ? `<div class="cols">${sections}</div>` : `<div class="empty">Ostoslista on tyhjä.</div>`}
+      ${done.length ? `<div class="card"><h2>Ostettu (${done.length})<button class="btn sm" data-a="clearDone">${ic('trash')}Tyhjennä ostetut</button></h2>${done.map(row).join('')}</div>` : ''}`;
+  },
+
+  recipes() {
+    const list = [...state.recipes].sort((a, b) => a.name.localeCompare(b.name, 'fi'));
+    return `<div class="toolbar" style="margin-bottom:16px"><button class="btn primary" data-a="editRecipe">${ic('plus')}Uusi resepti</button>
+</div>
+      <div class="grid g3">${list.map(r => `<div class="card rcard">
+        <div><button class="title" data-a="viewRecipe" data-id="${r.id}">${esc(r.name)}</button>
+          <div class="small muted">Riittää ${r.portions} kerraksi, ${r.ingredients.length} ainesta${r.steps && r.steps.length ? `, ohje ${r.steps.length} vaihetta` : ', ei ohjetta'}</div></div>
+        <div class="ings">${esc(r.ingredients.map(g => g.name).join(', '))}</div>
+        <div class="acts"><button class="btn sm primary" data-a="queueRecipe" data-id="${r.id}">${ic('plus')}Ruokalistaan</button>
+          <button class="btn sm" data-a="viewRecipe" data-id="${r.id}">${ic('book')}Ohje</button>
+          <button class="btn sm ghost" data-a="editRecipe" data-id="${r.id}">${ic('edit')}</button></div>
+      </div>`).join('')}</div>`;
+  },
+
+  settings() {
+    const sw = (k, label, desc) => `<div class="row"><div class="grow"><div class="title">${label}</div><div class="small muted">${desc}</div></div>
+      <button class="switch ${state.settings[k] ? 'on' : ''}" data-a="toggleSetting" data-k="${k}" aria-label="${label}"></button></div>`;
+    return `<div class="grid g2">
+      <div class="card"><h2>Toiminta</h2>
+        ${sw('autoAdvance', 'Ruokajono etenee automaattisesti', 'Joka päivä jonosta kuluu yksi kerta.')}
+        ${sw('pantryAutoShop', 'Loppuneet tuotteet ostoslistalle', 'Kun kaapin tuote loppuu, se lisätään listalle automaattisesti.')}
+      </div>
+      <div class="card"><h2>Näyttö</h2>
+        ${sw('keepAwake', 'Pidä näyttö päällä', 'Näyttö ei sammu, kun Kotikeskus on auki ja sitä on käytetty äskettäin.')}
+        <div class="row"><div class="grow"><div class="title">Sammuu, kun käyttämättä</div><div class="small muted">Viimeisestä kosketuksesta. Sen jälkeen tabletin oma näytön aikakatkaisu sammuttaa näytön.</div></div>
+          <select id="f-awake" style="width:140px" ${state.settings.keepAwake ? '' : 'disabled'}>${[5,10,15,30,60,120].map(m => `<option value="${m}" ${state.settings.awakeMinutes === m ? 'selected' : ''}>${m < 60 ? m + ' min' : m / 60 + ' h'}</option>`).join('')}</select></div>
+        <p class="small muted" style="margin:8px 0 0">Tila: <span id="awake-status"></span><br>Vinkki: aseta tabletin oma aikakatkaisu lyhyeksi (esim. 1 min). Näyttö herää kosketuksesta.</p>
+      </div>
+      <div class="card"><h2>Varmuuskopio</h2>
+        <p class="small muted" style="margin-top:0">Tiedot tallentuvat vain tähän laitteeseen. Ota varmuuskopio silloin tällöin. Sen avulla voit myös siirtää tiedot tietokoneelta tabletille.</p>
+        <div class="toolbar"><button class="btn primary" data-a="backup">${ic('download')}Tallenna varmuuskopio</button>
+          <label class="btn">${ic('upload')}Palauta tiedostosta<input type="file" id="restore-file" accept="application/json,.json" hidden></label></div>
+      </div>
+      <div class="card"><h2>Tyhjennys</h2>
+        <div class="toolbar"><button class="btn" data-a="clearQueue">Tyhjennä ruokajono</button>
+          <button class="btn" data-a="clearShop">Tyhjennä ostoslista</button>
+          <button class="btn danger" data-a="resetAll">Palauta oletustiedot</button></div>
+      </div>
+      <div class="card"><h2>Tietoja</h2><p class="small muted" style="margin:0">Kotikeskus ${APP_VERSION}. Toimii myös ilman nettiyhteyttä, kun se on asennettu aloitusnäytölle.</p></div>
+    </div>`;
+  }
+};
+
+const TITLES = { home: null, calendar: 'Kalenteri', chores: 'Kotityöt', menu: 'Ruokalista', pantry: 'Mitä kaapeissa on?', shop: 'Ostoslista', recipes: 'Reseptit', settings: 'Asetukset' };
+function header() {
+  const d = new Date();
+  document.getElementById('page-title').textContent = TITLES[route] || `${WDL[d.getDay()]} ${d.getDate()}. ${MON[d.getMonth()]}`;
+  document.getElementById('clock').textContent = route === 'home' ? '' : `${WD[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.`;
+  document.getElementById('page-sub').textContent = '';
+  if (route === 'home') document.getElementById('clock').textContent = `${pad(d.getHours())}.${pad(d.getMinutes())}`;
+}
+
+function render() {
+  if (!views[route]) route = 'home';
+  renderNav(); header();
+  const v = document.getElementById('view');
+  const focusId = document.activeElement && document.activeElement.id;
+  v.innerHTML = views[route]();
+  awakeStatus();
+  if (focusId && document.getElementById(focusId) && focusId.startsWith('quick')) document.getElementById(focusId).focus();
+}
+
+/* ---------- Modaalit ---------- */
+const modal = document.getElementById('modal');
+function openModal(html, wide) { modal.innerHTML = `<div class="sheet ${wide === true ? 'wide' : (wide || '')}">${html}</div>`; modal.classList.remove('hidden'); }
+function closeModal() { modal.classList.add('hidden'); modal.innerHTML = ''; }
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+const val = id => (document.getElementById(id) || {}).value ?? '';
+const opts = (list, sel) => list.map(x => `<option ${x === sel ? 'selected' : ''}>${esc(x)}</option>`).join('');
+
+function choreForm(id) {
+  const c = state.chores.find(x => x.id === id) || { name: '', interval: 7, lastDone: '' };
+  let n = c.interval, u = 'd';
+  if (n % 30 === 0) { n /= 30; u = 'm'; } else if (n % 7 === 0) { n /= 7; u = 'w'; }
+  openModal(`<h2>${id ? 'Muokkaa kotityötä' : 'Uusi kotityö'}</h2>
+    <label class="f">Nimi</label><input type="text" id="f-name" value="${esc(c.name)}" placeholder="esim. Ikkunoiden pesu">
+    <div class="f2"><div><label class="f">Toistuu joka</label><input type="number" id="f-n" min="1" value="${n}"></div>
+      <div><label class="f">&nbsp;</label><select id="f-u"><option value="d" ${u === 'd' ? 'selected' : ''}>päivä</option>
+        <option value="w" ${u === 'w' ? 'selected' : ''}>viikko</option><option value="m" ${u === 'm' ? 'selected' : ''}>kuukausi</option></select></div></div>
+    <label class="f">Viimeksi tehty (vapaaehtoinen)</label><input type="date" id="f-last" value="${c.lastDone || ''}" max="${today()}">
+    <div class="foot">${id ? `<button class="btn danger left" data-a="delChore" data-id="${id}">${ic('trash')}Poista</button>` : ''}
+      <button class="btn" data-a="closeModal">Peruuta</button><button class="btn primary" data-a="saveChore" data-id="${id || ''}">Tallenna</button></div>`);
+  setTimeout(() => !id && document.getElementById('f-name').focus(), 30);
+}
+function pantryForm(id) {
+  const p = state.pantry.find(x => x.id === id) || { name: '', loc: LOCS[0], section: MU, track: 'check', qty: 1, unit: '', min: 0 };
+  openModal(`<h2>${id ? 'Muokkaa tuotetta' : 'Uusi tuote kaappiin'}</h2>
+    <label class="f">Nimi</label><input type="text" id="f-name" value="${esc(p.name)}" placeholder="esim. Banaanit">
+    <div class="f2"><div><label class="f">Missä</label><select id="f-loc">${opts(LOCS, p.loc)}</select></div>
+      <div><label class="f">Kaupan osasto</label><select id="f-sec">${opts(SECTIONS, p.section)}</select></div></div>
+    <label class="f">Seuranta</label><select id="f-track"><option value="check" ${p.track === 'check' ? 'selected' : ''}>Ruksi (on / loppu)</option>
+      <option value="count" ${p.track === 'count' ? 'selected' : ''}>Määrä (esim. 3 prk)</option></select>
+    <div class="f3"><div><label class="f">Määrä nyt</label><input type="number" id="f-qty" min="0" step="any" value="${p.qty}"></div>
+      <div><label class="f">Yksikkö</label><input type="text" id="f-unit" value="${esc(p.unit)}" placeholder="l, prk, kpl"></div>
+      <div><label class="f">Vähissä, kun ≤</label><input type="number" id="f-min" min="0" step="any" value="${p.min || 0}"></div></div>
+    <p class="small muted">Määrä, yksikkö ja vähissä-raja koskevat vain määrällä seurattavia tuotteita.</p>
+    <div class="foot">${id ? `<button class="btn danger left" data-a="delPantry" data-id="${id}">${ic('trash')}Poista</button>` : ''}
+      <button class="btn" data-a="closeModal">Peruuta</button><button class="btn primary" data-a="savePantry" data-id="${id || ''}">Tallenna</button></div>`);
+}
+function shopForm(id) {
+  const s = state.shopping.find(x => x.id === id); if (!s) return;
+  openModal(`<h2>Muokkaa tuotetta</h2>
+    <label class="f">Nimi</label><input type="text" id="f-name" value="${esc(s.name)}">
+    <div class="f3"><div><label class="f">Määrä</label><input type="text" id="f-qty" value="${fmtQty(s.qty)}"></div>
+      <div><label class="f">Yksikkö</label><input type="text" id="f-unit" value="${esc(s.unit)}"></div>
+      <div><label class="f">Osasto</label><select id="f-sec">${opts(SECTIONS, s.section)}</select></div></div>
+    <div class="foot"><button class="btn danger left" data-a="delShop" data-id="${id}">${ic('trash')}Poista</button>
+      <button class="btn" data-a="closeModal">Peruuta</button><button class="btn primary" data-a="saveShop" data-id="${id}">Tallenna</button></div>`);
+}
+let recipeDraft = null;
+function recipeForm(id) {
+  const r = state.recipes.find(x => x.id === id);
+  recipeDraft = r ? JSON.parse(JSON.stringify(r)) : { id: null, name: '', portions: 1, steps: [], ingredients: [{ name: '', qty: '', unit: '', section: MU }] };
+  drawRecipeForm();
+}
+function drawRecipeForm() {
+  const r = recipeDraft;
+  openModal(`<h2>${r.id ? 'Muokkaa reseptiä' : 'Uusi resepti'}</h2>
+    <div class="f2"><div><label class="f">Ruoan nimi</label><input type="text" id="f-name" value="${esc(r.name)}"></div>
+      <div><label class="f">Riittää kertoja (päivällisiä)</label><input type="number" id="f-portions" min="1" value="${r.portions}"></div></div>
+    <label class="f">Ainekset (yhteen valmistuskertaan)</label>
+    <div class="ing-row ing-head"><span>Aines</span><span>Määrä</span><span>Yksikkö</span><span class="sec">Kaupan osasto</span><span></span></div>
+    ${r.ingredients.map((g, i) => `<div class="ing-row" data-ing="${i}">
+      <input type="text" class="g-name" value="${esc(g.name)}" placeholder="esim. jauheliha">
+      <input type="text" class="g-qty" value="${fmtQty(g.qty)}"><input type="text" class="g-unit" value="${esc(g.unit)}">
+      <select class="g-sec sec">${opts(SECTIONS, g.section)}</select>
+      <button class="icon-btn plain" data-a="ingDel" data-i="${i}" aria-label="Poista aines">${ic('x')}</button></div>`).join('')}
+    <button class="btn ghost" data-a="ingAdd">${ic('plus')}Lisää aines</button>
+    <label class="f">Ohje – yksi vaihe per rivi</label>
+    <textarea id="f-steps" placeholder="Ruskista jauheliha.&#10;Lisää sipuli ja kuullota.&#10;Paista uunissa 200 °C noin 40 min.">${esc((r.steps || []).join('\n'))}</textarea>
+    <div class="foot">${r.id ? `<button class="btn danger left" data-a="delRecipe" data-id="${r.id}">${ic('trash')}Poista</button>` : ''}
+      <button class="btn" data-a="closeModal">Peruuta</button><button class="btn primary" data-a="saveRecipe">Tallenna</button></div>`, true);
+}
+function readRecipeForm() {
+  const r = recipeDraft; r.name = val('f-name').trim(); r.portions = Math.max(1, parseInt(val('f-portions')) || 1);
+  r.ingredients = [...modal.querySelectorAll('.ing-row[data-ing]')].map(row => ({
+    name: row.querySelector('.g-name').value.trim(), qty: toNum(row.querySelector('.g-qty').value),
+    unit: row.querySelector('.g-unit').value.trim(), section: row.querySelector('.g-sec').value }));
+  const st = document.getElementById('f-steps');
+  if (st) r.steps = st.value.split('\n').map(x => x.replace(/^\s*\d+\s*[.)]\s*/, '').trim()).filter(Boolean);
+}
+
+/* Reseptin katselu- ja kokkausnäkymä */
+function recipeView(id) {
+  const r = recipeById(id); if (!r) return;
+  const steps = r.steps || [];
+  openModal(`<h2>${esc(r.name)}</h2><div class="small muted">Riittää ${r.portions} kerraksi</div>
+    <div class="cook">
+      <div><div class="section-title">Ainekset</div>
+        ${r.ingredients.map(g => `<label class="ingcheck"><input type="checkbox"><span>${g.qty !== '' ? `<span class="muted">${fmtQty(g.qty)} ${esc(g.unit)}</span> ` : ''}<b>${esc(g.name)}</b></span></label>`).join('') || '<div class="empty">Ei aineksia</div>'}</div>
+      <div><div class="section-title">Ohje</div>
+        ${steps.length ? `<ol class="steps">${steps.map((x, i) => `<li data-a="stepToggle"><span class="num">${i + 1}</span><span>${esc(x)}</span></li>`).join('')}</ol>`
+          : `<div class="empty">Ohjetta ei ole vielä. Lisää se Muokkaa-napista.</div>`}</div>
+    </div>
+    <div class="foot"><button class="btn left" data-a="editRecipe" data-id="${r.id}">${ic('edit')}Muokkaa</button>
+      <button class="btn" data-a="queueRecipe" data-id="${r.id}" data-close="1">${ic('plus')}Ruokalistaan</button>
+      <button class="btn primary" data-a="closeModal">Sulje</button></div>`, 'xwide');
+}
+
+/* Tapahtumalomake */
+function eventForm(id, date) {
+  const e = state.events.find(x => x.id === id) || { title: '', date: date || today(), time: '', note: '', remind: 3 };
+  openModal(`<h2>${id ? 'Muokkaa tapahtumaa' : 'Uusi tapahtuma'}</h2>
+    <label class="f">Mitä</label><input type="text" id="f-title" value="${esc(e.title)}" placeholder="esim. Neuvola, Auton huolto, Hammaslääkäri">
+    <div class="f2"><div><label class="f">Päivä</label><input type="date" id="f-date" value="${e.date}"></div>
+      <div><label class="f">Kellonaika (vapaaehtoinen)</label><input type="time" id="f-time" value="${esc(e.time || '')}"></div></div>
+    <label class="f">Paikka / lisätieto (vapaaehtoinen)</label><input type="text" id="f-note" value="${esc(e.note || '')}" placeholder="esim. Neuvola, ota neuvolakortti mukaan">
+    <label class="f">Näytä korostettuna Koti-näkymässä</label>
+    <select id="f-remind">${[[0,'Vain tapahtumapäivänä'],[1,'1 päivä ennen'],[2,'2 päivää ennen'],[3,'3 päivää ennen'],[7,'Viikkoa ennen'],[14,'2 viikkoa ennen']].map(([v, l]) => `<option value="${v}" ${(e.remind ?? 3) === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <div class="foot">${id ? `<button class="btn danger left" data-a="delEvent" data-id="${id}">${ic('trash')}Poista</button>` : ''}
+      <button class="btn" data-a="closeModal">Peruuta</button><button class="btn primary" data-a="saveEvent" data-id="${id || ''}">Tallenna</button></div>`);
+  setTimeout(() => !id && document.getElementById('f-title').focus(), 30);
+}
+function addMealModal() {
+  const list = [...state.recipes].sort((a, b) => a.name.localeCompare(b.name, 'fi'));
+  openModal(`<h2>Lisää ruoka jonoon</h2><p class="muted small" style="margin-top:0">Napauta ruokaa. Se lisätään jonon loppuun reseptin kertamäärällä.</p>
+    <div class="chips">${list.map(r => `<button class="chip" data-a="queueRecipe" data-id="${r.id}" data-close="1">${esc(r.name)} <span class="muted small">×${r.portions}</span></button>`).join('')}</div>
+    <div class="section-title" style="margin-top:20px">Tai jotain muuta</div>
+    <div class="add-row"><input type="text" id="f-custom" placeholder="esim. Ulkona syömässä, Mummolassa">
+      <input type="number" id="f-cn" value="1" min="1" style="width:90px"><button class="btn primary" data-a="queueCustom">Lisää</button></div>
+    <div class="foot"><button class="btn" data-a="closeModal">Valmis</button></div>`, true);
+}
+function makeModal() {
+  const res = canMake();
+  const ready = res.filter(x => !x.missing.length && !x.unknown.length);
+  const near = res.filter(x => !x.missing.length && x.unknown.length);
+  const rest = res.filter(x => x.missing.length);
+  const listed = name => state.shopping.some(s => !s.done && norm(s.name) === norm(name));
+  const item = x => {
+    const pct = x.total ? Math.round(100 * x.have.length / x.total) : 0;
+    const missNotListed = x.missing.filter(g => !listed(g.name));
+    return `<div class="mk">
+      <div class="mk-head"><div class="grow"><div class="title">${esc(x.r.name)}</div>
+        <div class="small muted">${x.have.length}/${x.total} ainesta kaapissa, riittää ${x.r.portions} ${x.r.portions === 1 ? 'kerraksi' : 'kerraksi'}</div></div>
+        <div class="mk-bar"><span style="width:${pct}%"></span></div></div>
+      ${x.missing.length ? `<div class="mk-line"><span class="pill out">Puuttuu</span> ${x.missing.map(g => esc(g.name) + (listed(g.name) ? ' <span class="tag">listalla</span>' : '')).join(', ')}</div>` : ''}
+      ${x.unknown.length ? `<div class="mk-line"><span class="pill new">Tarkista</span> <span class="muted">${esc(x.unknown.map(g => g.name).join(', '))}</span></div>` : ''}
+      <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn sm primary" data-a="queueRecipe" data-id="${x.r.id}" data-close="1">${ic('plus')}Ruokalistaan</button>
+        ${missNotListed.length ? `<button class="btn sm" data-a="missingToShop" data-id="${x.r.id}">${ic('cart')}Puuttuvat ostoslistalle (${missNotListed.length})</button>` : ''}
+      </div></div>`;
+  };
+  const sec = (t, list, hint) => list.length ? `<div class="section-title" style="margin-top:18px">${t} (${list.length})</div>${hint ? `<p class="small muted" style="margin:0 0 4px">${hint}</p>` : ''}${list.map(item).join('')}` : '';
+  openModal(`<h2>Mitä voin tehdä nyt?</h2>
+    <p class="muted small" style="margin-top:0">Omat reseptisi verrattuna siihen, mitä kaapeissa on. <b>Tarkista</b> = aines, jota ei seurata Kaapit-näkymässä (esim. tuoreet vihannekset). Katso itse, löytyykö sitä.</p>
+    ${sec('Kaikki ainekset kaapissa', ready)}
+    ${sec('Melkein – tarkista muutama aines', near)}
+    ${sec('Puuttuu jotain', rest)}
+    ${res.length ? '' : '<div class="empty">Ei reseptejä vielä.</div>'}
+    <div class="foot"><button class="btn" data-a="closeModal">Sulje</button></div>`, true);
+}
+function ingModal() {
+  const list = pendingIngredients();
+  openModal(`<h2>Ainekset ostoslistalle</h2>
+    <p class="muted small" style="margin-top:0">Jonossa olevista ruoista, joiden aineksia ei ole vielä lisätty. Ruksi pois se, mitä kaapeista jo löytyy.</p>
+    ${list.map(e => { const p = pantryByName(e.name), have = p && p.qty > 0;
+      return `<label class="ingcheck"><input type="checkbox" data-key="${esc(e.key)}" ${have ? '' : 'checked'}>
+        <div class="grow"><span class="title">${esc(e.name)}</span> <span class="muted small">${fmtQty(e.qty)} ${esc(e.unit)}</span>
+        <div class="small muted">${esc(e.from.join(', '))}${have ? `, <b style="color:var(--accent)">kaapissa: ${p.track === 'count' ? fmtQty(p.qty) + ' ' + esc(p.unit) : 'on'}</b>` : ''}</div></div></label>`; }).join('')}
+    <div class="foot"><button class="btn" data-a="closeModal">Peruuta</button><button class="btn primary" data-a="ingConfirm">${ic('cart')}Lisää valitut</button></div>`);
+}
+
+/* ---------- Toiminnot ---------- */
+const findIdx = (arr, id) => arr.findIndex(x => x.id === id);
+function setPantryQty(p, q) {
+  const prev = p.qty; p.qty = Math.max(0, q);
+  if (prev > 0 && p.qty <= 0 && state.settings.pantryAutoShop && !onList(p)) {
+    addShopping({ name: p.name, section: p.section, pantryId: p.id, source: 'pantry' }); return 'listed';
+  }
+}
+const A = {
+  go: d => { location.hash = d.r; },
+  undo: () => { const t = document.getElementById('toast'); t.classList.add('hidden'); t._undo && t._undo(); },
+  closeModal,
+
+  choreDone: d => act(() => { const c = state.chores.find(x => x.id === d.id); c.lastDone = today(); return c.name; }, n => `Tehty: ${n}`),
+  editChore: d => choreForm(d.id),
+  saveChore: d => {
+    const name = val('f-name').trim(); if (!name) return document.getElementById('f-name').focus();
+    const interval = Math.max(1, parseInt(val('f-n')) || 1) * { d: 1, w: 7, m: 30 }[val('f-u')];
+    const lastDone = val('f-last') || null;
+    act(() => { const c = state.chores.find(x => x.id === d.id);
+      if (c) Object.assign(c, { name, interval, lastDone }); else state.chores.push({ id: uid(), name, interval, lastDone }); });
+    closeModal();
+  },
+  delChore: d => { closeModal(); act(() => { state.chores.splice(findIdx(state.chores, d.id), 1); }, 'Kotityö poistettu'); },
+
+  skipToday: () => act(() => { state.queue.unshift({ id: uid(), recipeId: null, name: 'Jotain muuta', left: 1, shopped: true }); }, 'Ruokalista siirtyi päivällä eteenpäin'),
+  addMeal: addMealModal,
+  queueRecipe: (d, el) => {
+    const r = recipeById(d.id);
+    act(() => { state.queue.push({ id: uid(), recipeId: r.id, name: r.name, left: r.portions, shopped: false }); }, `${r.name} lisätty ruokalistaan`);
+    if (el.dataset.close) closeModal();
+  },
+  queueCustom: () => {
+    const name = val('f-custom').trim(); if (!name) return document.getElementById('f-custom').focus();
+    const left = Math.max(1, parseInt(val('f-cn')) || 1);
+    act(() => { state.queue.push({ id: uid(), recipeId: null, name, left, shopped: true }); }, `${name} lisätty`);
+    closeModal();
+  },
+  qLeft: d => act(() => { const q = state.queue.find(x => x.id === d.id); q.left = Math.max(1, q.left + Number(d.d)); }),
+  qMove: d => act(() => { const i = findIdx(state.queue, d.id), j = i + Number(d.d);
+    if (j < 0 || j >= state.queue.length) return; [state.queue[i], state.queue[j]] = [state.queue[j], state.queue[i]]; }),
+  qDel: d => act(() => { const i = findIdx(state.queue, d.id); const n = state.queue[i].name; state.queue.splice(i, 1); return n; }, n => `Poistettu: ${n}`),
+  fillWeek: () => act(() => {
+    let days = state.queue.reduce((s, q) => s + q.left, 0); const recent = new Set(state.queue.map(q => q.recipeId));
+    let pool = state.recipes.filter(r => !recent.has(r.id)); let added = 0;
+    while (days < 7 && state.recipes.length) {
+      if (!pool.length) pool = [...state.recipes];
+      const r = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+      state.queue.push({ id: uid(), recipeId: r.id, name: r.name, left: r.portions, shopped: false }); days += r.portions; added++;
+    }
+    return added; }, n => n ? `Lisätty ${n} ruokaa` : 'Ruokalista on jo täynnä 7 päiväksi'),
+  ingToShop: ingModal,
+  canMake: makeModal,
+  missingToShop: d => {
+    const x = canMake().find(y => y.r.id === d.id); if (!x) return;
+    act(() => { let n = 0; for (const g of x.missing) if (!state.shopping.some(s => !s.done && norm(s.name) === norm(g.name))) {
+      addShopping({ name: g.p.name, section: g.p.section, pantryId: g.p.id, source: 'pantry' }); n++; } return n; },
+      n => `${n} puuttuvaa lisätty ostoslistalle`);
+    makeModal();
+  },
+  ingConfirm: () => {
+    const keys = new Set([...modal.querySelectorAll('input[data-key]:checked')].map(x => x.dataset.key));
+    const list = pendingIngredients(); closeModal();
+    act(() => { let n = 0; for (const e of list) if (keys.has(e.key)) { addShopping({ name: e.name, qty: e.qty, unit: e.unit, section: e.section, source: 'menu' }); n++; }
+      state.queue.forEach(q => { if (q.recipeId) q.shopped = true; }); return n; }, n => `${n} ainesta lisätty ostoslistalle`);
+  },
+
+  pFilter: d => { pantryFilter = d.f; render(); },
+  pantryToggle: d => act(() => { const p = state.pantry.find(x => x.id === d.id);
+    if (p.qty > 0) return setPantryQty(p, 0) === 'listed' ? `${p.name} loppui – lisätty ostoslistalle` : `${p.name} loppui`;
+    setPantryQty(p, Math.max(1, p.min > 0 ? p.min + 1 : 1)); return `${p.name} on taas kaapissa`; }, m => m),
+  pantryStep: d => act(() => { const p = state.pantry.find(x => x.id === d.id);
+    if (setPantryQty(p, p.qty + Number(d.d)) === 'listed') return `${p.name} loppui – lisätty ostoslistalle`; }, m => m),
+  pantryToShop: d => act(() => { const p = state.pantry.find(x => x.id === d.id);
+    if (onList(p)) { state.shopping = state.shopping.filter(s => s.done || !(s.pantryId === p.id || norm(s.name) === norm(p.name))); return `${p.name} poistettu ostoslistalta`; }
+    addShopping({ name: p.name, section: p.section, pantryId: p.id, source: 'pantry' }); return `${p.name} lisätty ostoslistalle`; }, m => m),
+  needsToShop: () => act(() => { let n = 0; for (const p of state.pantry) if ((isOut(p) || isLow(p)) && !onList(p)) { addShopping({ name: p.name, section: p.section, pantryId: p.id, source: 'pantry' }); n++; } return n; }, n => `${n} tuotetta lisätty ostoslistalle`),
+  editPantry: d => pantryForm(d.id),
+  savePantry: d => {
+    const name = val('f-name').trim(); if (!name) return document.getElementById('f-name').focus();
+    const data = { name, loc: val('f-loc'), section: val('f-sec'), track: val('f-track'),
+      qty: Math.max(0, toNum(val('f-qty')) || 0), unit: val('f-unit').trim(), min: Math.max(0, toNum(val('f-min')) || 0) };
+    if (data.track === 'check') { data.qty = data.qty > 0 ? 1 : 0; data.unit = ''; data.min = 0; }
+    act(() => { const p = state.pantry.find(x => x.id === d.id); if (p) Object.assign(p, data); else state.pantry.push({ id: uid(), ...data }); });
+    closeModal();
+  },
+  delPantry: d => { closeModal(); act(() => { state.pantry.splice(findIdx(state.pantry, d.id), 1); }, 'Tuote poistettu kaapeista'); },
+
+  quickAdd: (d, el) => {
+    const inp = document.getElementById(el.dataset.src || el.id); if (!inp || !inp.value.trim()) return;
+    const q = parseQuick(inp.value);
+    act(() => addShopping({ name: q.name.charAt(0).toUpperCase() + q.name.slice(1), qty: q.qty, unit: q.unit, source: 'manual' }));
+    const again = document.getElementById(inp.id); if (again) { again.value = ''; again.focus(); }
+  },
+  shopToggle: d => act(() => {
+    const s = state.shopping.find(x => x.id === d.id); s.done = !s.done;
+    const p = s.pantryId && state.pantry.find(x => x.id === s.pantryId);
+    if (p) {
+      if (s.done) { const add = p.track === 'count' ? ((norm(s.unit) === norm(p.unit) && s.qty !== '') ? Number(s.qty) : 1) : (p.qty > 0 ? 0 : 1);
+        s.restocked = add; p.qty += add; }
+      else if (s.restocked) { p.qty = Math.max(0, p.qty - s.restocked); s.restocked = 0; }
+    }
+  }),
+  editShop: d => shopForm(d.id),
+  saveShop: d => {
+    const s = state.shopping.find(x => x.id === d.id); const name = val('f-name').trim(); if (!name) return;
+    act(() => Object.assign(s, { name, qty: toNum(val('f-qty')), unit: val('f-unit').trim(), section: val('f-sec') })); closeModal();
+  },
+  delShop: d => { closeModal(); act(() => { state.shopping.splice(findIdx(state.shopping, d.id), 1); }, 'Poistettu ostoslistalta'); },
+  clearDone: () => act(() => { state.shopping = state.shopping.filter(s => !s.done); }, 'Ostetut tyhjennetty'),
+
+  editRecipe: d => recipeForm(d.id),
+  viewRecipe: d => recipeView(d.id),
+  stepToggle: (d, el) => el.classList.toggle('done'),
+  newEvent: () => eventForm(null),
+  calDay: d => eventForm(null, d.d),
+  editEvent: d => eventForm(d.id),
+  calNav: d => { if (d.d === '0') calMonth = today().slice(0, 8) + '01';
+    else { const m = parse(calMonth); m.setMonth(m.getMonth() + Number(d.d)); calMonth = isoOf(m).slice(0, 8) + '01'; } render(); },
+  saveEvent: d => {
+    const title = val('f-title').trim(); if (!title) return document.getElementById('f-title').focus();
+    const date = val('f-date'); if (!date) return document.getElementById('f-date').focus();
+    const data = { title, date, time: val('f-time'), note: val('f-note').trim(), remind: Number(val('f-remind')) };
+    act(() => { const e = state.events.find(x => x.id === d.id); if (e) Object.assign(e, data); else state.events.push({ id: uid(), ...data }); });
+    closeModal();
+  },
+  delEvent: d => { closeModal(); act(() => { state.events.splice(findIdx(state.events, d.id), 1); }, 'Tapahtuma poistettu'); },
+  ingAdd: () => { readRecipeForm(); recipeDraft.ingredients.push({ name: '', qty: '', unit: '', section: MU }); drawRecipeForm();
+    const rows = modal.querySelectorAll('.g-name'); rows[rows.length - 1].focus(); },
+  ingDel: d => { readRecipeForm(); recipeDraft.ingredients.splice(Number(d.i), 1); drawRecipeForm(); },
+  saveRecipe: () => {
+    readRecipeForm(); const r = recipeDraft; if (!r.name) return document.getElementById('f-name').focus();
+    r.ingredients = r.ingredients.filter(g => g.name);
+    act(() => { if (r.id) { const i = findIdx(state.recipes, r.id); state.recipes[i] = r;
+        state.queue.forEach(q => { if (q.recipeId === r.id) q.name = r.name; }); }
+      else { r.id = uid(); state.recipes.push(r); } });
+    closeModal();
+  },
+  delRecipe: d => { closeModal(); act(() => { state.recipes.splice(findIdx(state.recipes, d.id), 1); }, 'Resepti poistettu'); },
+
+  toggleSetting: d => { act(() => { state.settings[d.k] = !state.settings[d.k]; }); if (d.k === 'keepAwake') touched(); },
+  backup: () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `kotikeskus-varmuuskopio-${today()}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Varmuuskopio tallennettu');
+  },
+  clearQueue: () => { if (confirm('Tyhjennetäänkö koko ruokajono?')) act(() => { state.queue = []; }, 'Ruokajono tyhjennetty'); },
+  clearShop: () => { if (confirm('Tyhjennetäänkö koko ostoslista?')) act(() => { state.shopping = []; }, 'Ostoslista tyhjennetty'); },
+  resetAll: () => { if (confirm('Palautetaanko kaikki oletustiedot? Omat muutokset häviävät (ellei sinulla ole varmuuskopiota).')) act(() => { state = defaults(); }, 'Oletustiedot palautettu'); }
+};
+
+/* ---------- Tapahtumat ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+  const f = A[el.dataset.a]; if (f) { e.preventDefault(); f(el.dataset, el); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.enter) { e.preventDefault(); A[e.target.dataset.enter]({}, e.target); }
+  if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'f-awake') { state.settings.awakeMinutes = Number(e.target.value); save(); touched(); return; }
+  if (e.target.id !== 'restore-file' || !e.target.files[0]) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try { const o = JSON.parse(rd.result);
+      if (!o || !Array.isArray(o.chores) || !Array.isArray(o.recipes)) throw new Error('format');
+      if (!confirm('Korvataanko nykyiset tiedot varmuuskopiolla?')) return;
+      act(() => { const d = defaults(); for (const k of Object.keys(d)) if (o[k] === undefined) o[k] = d[k]; state = o; }, 'Varmuuskopio palautettu');
+    } catch (err) { alert('Tiedostoa ei voitu lukea. Onko se Kotikeskuksen varmuuskopio?'); }
+  };
+  rd.readAsText(e.target.files[0]);
+});
+window.addEventListener('hashchange', () => { route = location.hash.slice(1) || 'home'; closeModal(); render(); document.getElementById('main').scrollTop = 0; });
+
+let lastDay = today();
+function tick() { if (today() !== lastDay) { lastDay = today(); advanceMeals(); render(); } else header(); }
+setInterval(tick, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { advanceMeals(); render(); touched(); } });
+
+advanceMeals(); save(); render(); touched();
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+})();
+</script>
+</body>
+</html>
